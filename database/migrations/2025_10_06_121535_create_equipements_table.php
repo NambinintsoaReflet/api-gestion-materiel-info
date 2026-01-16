@@ -23,13 +23,14 @@ return new class extends Migration
             $table->string('type');
             $table->string('marque')->nullable();
             $table->string('site');
-            $table->string('model');
-            $table->string('numeroSerie');
+            $table->string('model')->nullable();
+            $table->string('numeroSerie')->nullable();
             $table->integer('quantity')->default(1);
             $table->text('description')->nullable();
 
                                                 // Caractéristiques selon type (Ordinateur / Imprimante / Écran / Onduleur)
             $table->text('config')->nullable();
+            $table->string('etat')->nullable();
 
             $table->timestamps();
         });

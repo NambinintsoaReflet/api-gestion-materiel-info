@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('demandes_achat', function (Blueprint $table) {
             $table->id();
             $table->string('numero_da')->unique();
-            $table->date('date_reception');
+            $table->date('date_da');
             $table->string('site');
             $table->string('status');
             $table->string('demandeur');

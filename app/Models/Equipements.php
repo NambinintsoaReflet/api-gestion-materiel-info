@@ -21,6 +21,7 @@ class Equipements extends Model
         'quantity',
         'description',
         'config',
+        'etat',
     ];
 
 

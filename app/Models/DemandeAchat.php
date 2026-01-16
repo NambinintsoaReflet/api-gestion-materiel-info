@@ -10,7 +10,7 @@ class DemandeAchat extends Model
 
     protected $fillable = [
         'numero_da',
-        'date_reception',
+        'date_da',
         'site',
         'status',
         'demandeur'

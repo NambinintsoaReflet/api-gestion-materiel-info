@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Equipements;
@@ -7,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class EquipementsController extends Controller implements HasMiddleware
 {
@@ -22,11 +22,8 @@ class EquipementsController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $equipements = Equipements::with(['demandeAchat', 'user'])->orderBy('id', 'DESC')->get();
-        return response()->json([
-            'status' => 'success',
-            'data'   => $equipements
-        ]);
+        return Equipements::with(['demandeAchat', 'user'])->orderBy('id', 'DESC')->get();
+     
     }
 
     /**
@@ -35,16 +32,17 @@ class EquipementsController extends Controller implements HasMiddleware
     public function store(Request $request)
     {
         $fields = $request->validate([
-            'demande_achat_id' => 'nullable|exists:demandes_achats,id',
+            'demande_achat_id' => 'nullable|exists:demandes_achat,id',
             'dateReception'    => 'required|date',
             'type'             => 'required|string|max:255',
             'marque'           => 'nullable|string|max:255',
-            'site'             => 'required|string|max:255',
-            'model'            => 'required|string|max:255',
-            'numeroSerie'      => 'required|string|max:255',
+            'site'             => 'nullable|string|max:255',
+            'model'            => 'nullable|string|max:255',
+            'numeroSerie'      => 'nullable|string|max:255',
             'quantity'         => 'required|integer|min:1',
             'description'      => 'nullable|string',
             'config'           => 'nullable|string', // 🔥 pour caractéristiques dynamiques
+            'etat'             => 'nullable|string|max:255',
         ]);
 
         $fields['user_id'] = Auth::id();
@@ -53,7 +51,7 @@ class EquipementsController extends Controller implements HasMiddleware
 
         return response()->json([
             'status' => 'created',
-            'data'   => $equipement
+            'data'   => $equipement,
         ], 201);
     }
 
@@ -64,33 +62,54 @@ class EquipementsController extends Controller implements HasMiddleware
     {
         return response()->json([
             'status' => 'success',
-            'data'   => $equipement->load(['demandeAchat', 'user'])
+            'data'   => $equipement->load(['demandeAchat', 'user']),
         ]);
     }
+// Récupère les statistiques par site (HITA1, HITA2, HITA TANA)
+public function statsParSite()
+{
+    try {
+        // On force l'utilisation du chemin complet pour DB pour éviter les soucis d'import
+        $stats = \App\Models\Equipements::select('site', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('site')
+            ->get();
 
+        return response()->json([
+            'status' => 'success',
+            'data'   => $stats
+        ]);
+    } catch (\Exception $e) {
+        // Si ça plante, on affiche l'erreur réelle au lieu d'une 500 vide
+        return response()->json([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
     /**
      * Mise à jour d'un équipement
      */
     public function update(Request $request, Equipements $equipement)
     {
         $fields = $request->validate([
-            'demande_achat_id' => 'nullable|exists:demandes_achats,id',
+            'demande_achat_id' => 'nullable|exists:demandes_achat,id',
             'dateReception'    => 'required|date',
             'type'             => 'required|string|max:255',
             'marque'           => 'nullable|string|max:255',
-            'site'             => 'required|string|max:255',
-            'model'            => 'required|string|max:255',
-            'numeroSerie'      => 'required|string|max:255',
+            'site'             => 'nullable|string|max:255',
+            'model'            => 'nullable|string|max:255',
+            'numeroSerie'      => 'nullable|string|max:255',
             'quantity'         => 'required|integer|min:1',
             'description'      => 'nullable|string',
             'config'           => 'nullable|string',
+            'etat'             => 'nullable|string|max:255',
         ]);
 
         $equipement->update($fields);
 
         return response()->json([
             'status' => 'updated',
-            'data'   => $equipement
+            'data'   => $equipement,
         ]);
     }
 
@@ -103,7 +122,7 @@ class EquipementsController extends Controller implements HasMiddleware
 
         return response()->json([
             'status'  => 'deleted',
-            'message' => 'Équipement supprimé avec succès'
+            'message' => 'Équipement supprimé avec succès',
         ]);
     }
 }

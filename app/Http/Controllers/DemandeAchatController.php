@@ -16,7 +16,7 @@ class DemandeAchatController extends Controller
             : 1;
 
         return response()->json([
-            'numeroDA' =>str_pad($next, 3, '0', STR_PAD_LEFT),
+            'numeroDA' =>"DA" .str_pad($next, 3, '0', STR_PAD_LEFT),
         ]);
     }
 
@@ -36,25 +36,27 @@ class DemandeAchatController extends Controller
     {
         $data = $request->validate([
             'numeroDA'            => 'required|unique:demandes_achat,numero_da',
-            'dateReception'       => 'required|date',
+            'dateDa'              => 'required|date',
             'site'                => 'required|string',
-            'status'              => 'nullable|integer',
+            'status'              => 'integer',
             'demandeur'           => 'required|string',
             'items'               => 'required|array|min:1',
             'items.*.libelle'     => 'required|string',
             'items.*.quantite'    => 'required|integer|min:1',
+            'items.*.categorie'   => 'required|string',
             'items.*.unite'       => 'required|string',
+            'items.*.status'      => 'required|integer|in:0,1,2',
             'items.*.emplacement' => 'required|string',
         ]);
 
         return DB::transaction(function () use ($data) {
 
             $da = DemandeAchat::create([
-                'numero_da'      => $data['numeroDA'],
-                'date_reception' => $data['dateReception'],
-                'site'           => $data['site'],
-                'status'         => $data['status'] ?? 0,
-                'demandeur'      => $data['demandeur'],
+                'numero_da' => $data['numeroDA'],
+                'date_da'   => $data['dateDa'],
+                'site'      => $data['site'],
+                'status'    => $data['status'] ?? 0,
+                'demandeur' => $data['demandeur'],
             ]);
 
             foreach ($data['items'] as $item) {

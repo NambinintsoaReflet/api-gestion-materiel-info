@@ -21,6 +21,17 @@ return new class extends Migration
             $table->integer('quantite');
             $table->string('unite');
             $table->string('emplacement');
+            $table->string('status');
+            $table->text('motif_refus')->nullable();
+            $table->date('date_facture')->nullable();
+            $table->date('date_bc')->nullable();
+            $table->string('num_bc')->nullable();
+            $table->string('categorie');
+            $table->decimal('prix_unitaire', 15, 2)->nullable();
+            $table->decimal('remise', 5, 2)->nullable();
+            $table->decimal('tva', 5, 2)->nullable();
+            $table->decimal('frais_livraison', 10, 2)->nullable();
+            $table->string('fournisseur')->nullable();
             $table->timestamps();
         });
 

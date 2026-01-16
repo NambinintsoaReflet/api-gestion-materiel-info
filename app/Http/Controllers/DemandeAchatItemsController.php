@@ -2,49 +2,60 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\demande_achat_items;
-use App\Http\Requests\Storedemande_achat_itemsRequest;
-use App\Http\Requests\Updatedemande_achat_itemsRequest;
+use App\Models\DemandeAchat;
+use App\Models\DemandeAchatItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DemandeAchatItemsController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Met à jour les statuts des items d'une DA
      */
-    public function index()
+    public function updateItems(Request $request, $daId)
     {
-        //
-    }
+        // Validation des données reçues du frontend
+        $data = $request->validate([
+            'items' => 'required|array',
+            'items.*.id' => 'required|exists:demande_achat_items,id',
+            'items.*.status' => 'required|integer|in:0,1,2', // 0: Attente, 1: Acheté, 2: Refusé
+            'items.*.motif_refus' => 'nullable|string',
+            'items.*.date_facture' => 'nullable|date',
+            'items.*.date_bc' => 'nullable|date',
+            'items.*.num_bc' => 'nullable|string',
+            'items.*.categorie' => 'required|string',
+            'items.*.prix_unitaire' => 'nullable|numeric',
+            'items.*.remise' => 'nullable|numeric',
+            'items.*.tva' => 'nullable|numeric',
+            'items.*.frais_livraison' => 'nullable|numeric',
+            'items.*.fournisseur' => 'nullable|string'
+        ]);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Storedemande_achat_itemsRequest $request)
-    {
-        //
-    }
+        return DB::transaction(function () use ($data, $daId) {
+            // 1. Mise à jour de chaque item
+            foreach ($data['items'] as $itemData) {
+                DemandeAchatItem::where('id', $itemData['id'])
+                    ->where('demande_achat_id', $daId) // Sécurité supplémentaire
+                    ->update([
+                        'status' => $itemData['status'],
+                        'motif_refus' => $itemData['status'] == 2 ? ($itemData['motif_refus'] ?? null) : null,
+                    ]);
+            }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(demande_achat_items $demande_achat_items)
-    {
-        //
-    }
+            // 2. Optionnel : Recalcul du statut global de la DA
+            $da = DemandeAchat::with('items')->findOrFail($daId);
+            $total = $da->items->count();
+            $traites = $da->items->filter(fn($i) => $i->status > 0)->count();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Updatedemande_achat_itemsRequest $request, demande_achat_items $demande_achat_items)
-    {
-        //
-    }
+            // Si tout est traité, on peut marquer la DA comme terminée (statut 2)
+            if ($total > 0 && $traites === $total) {
+                $da->update(['status' => 2]);
+            }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(demande_achat_items $demande_achat_items)
-    {
-        //
+            return response()->json([
+                'message' => 'Statuts mis à jour avec succès',
+                'items' => $da->items
+            ]);
+        });
     }
 }

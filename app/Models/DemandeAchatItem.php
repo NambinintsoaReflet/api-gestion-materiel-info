@@ -10,7 +10,18 @@ class DemandeAchatItem extends Model
         'libelle',
         'quantite',
         'unite',
-        'emplacement'
+        'emplacement',
+        'status',
+        'motif_refus',
+        'date_facture',
+        'date_bc',
+        'categorie',
+        'num_bc',
+        'prix_unitaire',
+        'remise',
+        'tva',
+        'frais_livraison',
+        'fournisseur'
     ];
 
     public function demandeAchat()
