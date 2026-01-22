@@ -14,5 +14,8 @@ class Article extends Model
         'designation',
         'unite',
         'stock_min',
+        'stock_hita1',
+        'stock_hita2',
+        'stock_tana',
     ];
 }

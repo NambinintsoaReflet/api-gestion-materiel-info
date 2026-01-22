@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\DemandeAchatController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemandeAchatItemsController;
 use App\Http\Controllers\EquipementsController;
+use App\Http\Controllers\MouvementArticlesController;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\SitesController;
 use Illuminate\Http\Request;
@@ -35,3 +37,12 @@ Route::prefix('da')->group(function () {
     Route::put('{id}/update-items', [DemandeAchatItemsController::class, 'updateItems']);
 });
 
+Route::get('/demande-achat-items', [DemandeAchatItemsController::class, 'index']);
+
+Route::get('/articles', [ArticleController::class, 'index']);
+Route::post('/articles', [ArticleController::class, 'store']);
+Route::get('/article/next-number', [ArticleController::class, 'nextNumber']);
+Route::get('/mouvement-articles', [MouvementArticlesController::class, 'index']);
+Route::post('/mouvement-articles', [MouvementArticlesController::class, 'store']);
+
+Route::get('/rapport-achats', [DemandeAchatController::class, 'getRapportAchats']);

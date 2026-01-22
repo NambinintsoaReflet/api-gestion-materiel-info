@@ -16,7 +16,7 @@ class DemandeAchatController extends Controller
             : 1;
 
         return response()->json([
-            'numeroDA' =>"DA" .str_pad($next, 3, '0', STR_PAD_LEFT),
+            'numeroDA' => "DA" . str_pad($next, 3, '0', STR_PAD_LEFT),
         ]);
     }
 
@@ -65,5 +65,38 @@ class DemandeAchatController extends Controller
 
             return response()->json($da->load('items'), 201);
         });
+    }
+
+    public function getRapportAchats()
+    {
+        try {
+            $rapport = DB::table('demande_achat_items')
+            // Jointure avec les articles pour la désignation
+                ->join('equipements', 'demande_achat_items.demande_achat_id', '=', 'equipements.id')
+            // Jointure avec la demande d'achat pour les infos globales (DA, BC, Demandeur, etc.)
+                ->join('demandes_achat', 'demande_achat_items.demande_achat_id', '=', 'demandes_achat.id')
+                ->select(
+                    'equipements.type as designation',
+                    'demande_achat_items.quantite',
+                    'demandes_achat.date_da',
+                    'demandes_achat.demandeur',
+                    'demandes_achat.numero_da',
+                    'demande_achat_items.num_bc',
+                    'demande_achat_items.date_facture',
+                    'demande_achat_items.prix_unitaire',
+                    'demande_achat_items.fournisseur',
+                    'demande_achat_items.remise',
+                    'demande_achat_items.frais_livraison'
+                )
+                ->orderBy('demandes_achat.date_da', 'desc')
+                ->get();
+
+            return response()->json($rapport, 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'error'   => 'Erreur lors de la récupération du rapport',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('articles', function (Blueprint $table) {
             $table->id();
+            $table->string('id_article')->unique();
+            $table->string('designation');
+            $table->string('unite')->nullable();
+            $table->integer('stock_min')->default(0);
+            $table->integer('stock_hita1')->default(0);
+            $table->integer('stock_hita2')->default(0);
+            $table->integer('stock_tanan')->default(0);
             $table->timestamps();
         });
     }
