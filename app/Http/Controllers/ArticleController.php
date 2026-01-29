@@ -23,9 +23,10 @@ class ArticleController extends Controller
             'numeroArticle' => "A" . str_pad($next, 3, '0', STR_PAD_LEFT),
         ]);
     }
+    
     public function index()
     {
-      return Article::get();
+        return Article::get();
     }
 
     /**
@@ -39,9 +40,9 @@ class ArticleController extends Controller
             'designation' => 'required',
             'unite'       => 'nullable',
             'stock_min'   => 'nullable|integer',
-            'stock_hita1'=> 'nullable|integer',
-            'stock_hita2'=> 'nullable|integer',
-            'stock_tana' => 'nullable|integer',
+            'stock_hita1' => 'nullable|integer',
+            'stock_hita2' => 'nullable|integer',
+            'stock_tana'  => 'nullable|integer',
         ]);
 
         // 2. Création de l'instance

@@ -30,6 +30,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
 Route::prefix('da')->group(function () {
+    Route::get('list-da', [DemandeAchatController::class, 'listDa']);
     Route::get('next-number', [DemandeAchatController::class, 'nextNumber']);
     Route::post('/', [DemandeAchatController::class, 'store']);
     Route::get('/', [DemandeAchatController::class, 'index']);
@@ -44,5 +45,4 @@ Route::post('/articles', [ArticleController::class, 'store']);
 Route::get('/article/next-number', [ArticleController::class, 'nextNumber']);
 Route::get('/mouvement-articles', [MouvementArticlesController::class, 'index']);
 Route::post('/mouvement-articles', [MouvementArticlesController::class, 'store']);
-
 Route::get('/rapport-achats', [DemandeAchatController::class, 'getRapportAchats']);

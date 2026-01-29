@@ -46,6 +46,7 @@ public function index()
             'items.*.tva'             => 'nullable|numeric',
             'items.*.frais_livraison' => 'nullable|numeric',
             'items.*.fournisseur'     => 'nullable|string',
+            'items.*.etat_materiel'   => 'nullable|string',
         ]);
 
         return DB::transaction(function () use ($data, $daId) {
@@ -61,6 +62,7 @@ public function index()
                         'tva'             => $itemData['tva'] ?? null,
                         'frais_livraison' => $itemData['frais_livraison'] ?? 0,
                         'fournisseur'     => $itemData['fournisseur'] ?? null,
+                        'etat_materiel'   => $itemData['etat_materiel'] ?? null,
                         'num_bc'          => $itemData['num_bc'] ?? null,
                         'date_bc'         => $itemData['date_bc'] ?? null,
                         'date_facture'    => $itemData['date_facture'] ?? null,

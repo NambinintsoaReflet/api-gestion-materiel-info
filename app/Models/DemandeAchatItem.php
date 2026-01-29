@@ -12,6 +12,7 @@ class DemandeAchatItem extends Model
         'unite',
         'emplacement',
         'status',
+        'projet',
         'motif_refus',
         'date_facture',
         'date_bc',
@@ -21,7 +22,8 @@ class DemandeAchatItem extends Model
         'remise',
         'tva',
         'frais_livraison',
-        'fournisseur'
+        'fournisseur',
+        'etat_materiel',
     ];
 
     public function demandeAchat()

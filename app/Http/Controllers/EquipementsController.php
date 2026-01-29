@@ -22,8 +22,17 @@ class EquipementsController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        return Equipements::with(['demandeAchat', 'user'])->orderBy('id', 'DESC')->get();
-     
+        return Equipements::select(
+            'id',
+            'type',
+            'marque',
+            'model',
+            'site',
+            'quantity',
+            'etat'
+        )
+            ->orderBy('id', 'DESC')
+            ->get();
     }
 
     /**
@@ -65,27 +74,28 @@ class EquipementsController extends Controller implements HasMiddleware
             'data'   => $equipement->load(['demandeAchat', 'user']),
         ]);
     }
-// Récupère les statistiques par site (HITA1, HITA2, HITA TANA)
-public function statsParSite()
-{
-    try {
-        // On force l'utilisation du chemin complet pour DB pour éviter les soucis d'import
-        $stats = \App\Models\Equipements::select('site', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
-            ->groupBy('site')
-            ->get();
 
-        return response()->json([
-            'status' => 'success',
-            'data'   => $stats
-        ]);
-    } catch (\Exception $e) {
-        // Si ça plante, on affiche l'erreur réelle au lieu d'une 500 vide
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage()
-        ], 500);
+    // Récupère les statistiques par site (HITA1, HITA2, HITA TANA)
+    public function statsParSite()
+    {
+        try {
+            // On force l'utilisation du chemin complet pour DB pour éviter les soucis d'import
+            $stats = Equipements::select('site', DB::raw('count(*) as total'))
+                ->groupBy('site')
+                ->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data'   => $stats,
+            ]);
+        } catch (\Exception $e) {
+            // Si ça plante, on affiche l'erreur réelle au lieu d'une 500 vide
+            return response()->json([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
-}
     /**
      * Mise à jour d'un équipement
      */

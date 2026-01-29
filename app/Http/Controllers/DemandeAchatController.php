@@ -25,6 +25,11 @@ class DemandeAchatController extends Controller
         return DemandeAchat::with('items')->orderByDesc('id')->get();
     }
 
+    public function listDa()
+    {
+        return DemandeAchat::with(['items:id,demande_achat_id,status'])->orderByDesc('id')->get();
+    }
+
     public function show($id)
     {
         $da = DemandeAchat::with('items')->findOrFail($id);
@@ -47,6 +52,7 @@ class DemandeAchatController extends Controller
             'items.*.unite'       => 'required|string',
             'items.*.status'      => 'required|integer|in:0,1,2',
             'items.*.emplacement' => 'required|string',
+            'items.*.projet'      => 'required|string',
         ]);
 
         return DB::transaction(function () use ($data) {
